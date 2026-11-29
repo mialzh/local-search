@@ -1,5 +1,5 @@
 {
-  "name": "jdanoff search · C++ / userver / morphology",
+  "name": "jdanoff search (C++ and Python)",
   "build": {
     "dockerfile": "Dockerfile",
     "context": "."

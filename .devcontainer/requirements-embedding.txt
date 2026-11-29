@@ -1,0 +1,4 @@
+grpcio==1.71.0
+grpcio-tools==1.71.0
+sentence-transformers==5.1.0
+transformers==4.53.3

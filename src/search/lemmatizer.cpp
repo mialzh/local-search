@@ -5,8 +5,8 @@
 #include <eng.h>              // создание английского анализатора
 #include <moonycode/codes.h>   // преобразование кодировок
 
-#include <algorithm>          // sort, unique
-#include <stdexcept>          // исключения
+#include <algorithm>    
+#include <stdexcept>  
 
 
 namespace local_search {
