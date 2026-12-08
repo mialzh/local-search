@@ -21,6 +21,7 @@ endif()
 
 include(CTest)
 add_subdirectory(src)
+add_subdirectory(tests/benchmark)
 
 if(BUILD_TESTING)
     add_subdirectory(tests/unit)

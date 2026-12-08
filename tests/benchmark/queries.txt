@@ -1,0 +1,12 @@
+Как в C++ освободить ресурс при исключении?
+Почему BM25 учитывает длину документа?
+Почему хлебу дают время на расстойку?
+Как пересесть на поезд с ограниченным временем?
+Как поливать рассаду томатов?
+How can I identify a planet in the evening sky?
+What is a transaction rollback used for?
+Откуда берётся скрежет при торможении велосипеда?
+Почему утром в низине образуется туман?
+How do I practise a difficult passage on the piano?
+Как сохранить фотографии из семейного альбома?
+How should I plan the water supply for a day hike?

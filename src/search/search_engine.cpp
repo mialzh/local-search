@@ -133,12 +133,8 @@ std::vector<SearchResult> SearchEngine::Search(std::string query,
   if (normalized_query.empty()) {
     throw std::invalid_argument("Query contains no words");
   }
-    struct Candidate {
-    double score = 0;
-    std::vector<Occurrence> matches;
-  };
-
-  std::unordered_map<DocumentId, Candidate> candidates;
+  std::unordered_map<DocumentId, double> candidates;
+  std::unordered_set<const std::vector<Posting>*> matching_postings;
   const std::size_t document_count = index_.DocumentCount();
   const double average_document_length = index_.AverageDocumentLength();
 
@@ -170,6 +166,7 @@ std::vector<SearchResult> SearchEngine::Search(std::string query,
               continue;
           }
 
+          matching_postings.insert(postings);
           const std::size_t document_frequency = postings->size();
 
           for (const auto& posting : *postings) {
@@ -182,29 +179,22 @@ std::vector<SearchResult> SearchEngine::Search(std::string query,
 
               auto& best = best_scores[posting.document_id];
               best = std::max(best, score);
-
-              // Собираем совпадения всех подходящих лемм.
-              auto& matches = candidates[posting.document_id].matches;
-              matches.insert(
-                  matches.end(),
-                  posting.occurrences.begin(),
-                  posting.occurrences.end());
           }
       }
 
       // Между разными группами вклады складываются.
       for (const auto& [document_id, score] : best_scores) {
-          candidates[document_id].score += score;
+          candidates[document_id] += score;
       }
   }
   // Пока сохраняем только ID и рейтинг.
   std::vector<SearchResult> result;
   result.reserve(candidates.size());
 
-  for (const auto& [document_id, candidate] : candidates) {
+  for (const auto& [document_id, score] : candidates) {
     SearchResult item;
     item.document_id = document_id;
-    item.score = candidate.score;
+    item.score = score;
     result.push_back(std::move(item));
   }
 
@@ -224,7 +214,16 @@ std::vector<SearchResult> SearchEngine::Search(std::string query,
     Document document = store_.Get(item.document_id);
     item.title = std::move(document.title);
 
-    auto& matches = candidates.at(item.document_id).matches;
+    std::vector<Occurrence> matches;
+    for (const auto* postings : matching_postings) {
+      // Restore reads documents in ID order, and uploads append increasing IDs.
+      const auto posting = std::lower_bound(
+          postings->begin(), postings->end(), item.document_id,
+          [](const Posting& entry, DocumentId id) { return entry.document_id < id; });
+      if (posting != postings->end() && posting->document_id == item.document_id) {
+        matches.insert(matches.end(), posting->occurrences.begin(), posting->occurrences.end());
+      }
+    }
     item.matched_words = CollectMatchedWords(document.text, matches);
     item.snippet = MakeSnippet(document.text, std::move(matches));
   }

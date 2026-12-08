@@ -2,47 +2,99 @@
 
 #include <unordered_map>
 #include <algorithm>
+#include <numeric>
 #include <stdexcept>
+#include <utility>
 
 namespace local_search {
-    std::vector<VectorHit> VectorIndex::FindNearest(
-        const Embedding& query, std::size_t limit) const {
+namespace {
 
-        std::unordered_map<DocumentId, VectorHit> closest_documents; 
+using DocumentHits = std::unordered_map<DocumentId, VectorHit>;
 
-        for (const auto& chunk : chunks_) {
-            float dist = EmbeddingDist(chunk.embedding, query);
-            DocumentId id = chunk.document_id;
-            auto it = closest_documents.find(id);
-            if (it == closest_documents.end() ||
-                dist < it->second.dist ||
-                (dist == it->second.dist && chunk.begin_byte < it->second.begin_byte)) {
-                closest_documents.insert_or_assign(
-                    id, VectorHit{id, chunk.begin_byte, chunk.end_byte, dist});
+void CollectHit(DocumentHits& hits, const IndexedChunk& chunk, float distance) {
+    const auto id = chunk.document_id;
+    const auto it = hits.find(id);
+    if (it == hits.end() || distance < it->second.dist ||
+        (distance == it->second.dist && chunk.begin_byte < it->second.begin_byte)) {
+        hits.insert_or_assign(id, VectorHit{id, chunk.begin_byte, chunk.end_byte, distance});
+    }
+}
+
+std::vector<VectorHit> RankDocuments(const DocumentHits& hits, std::size_t limit) {
+    std::vector<VectorHit> result;
+    result.reserve(hits.size());
+    for (const auto& [id, hit] : hits) {
+        result.push_back(hit);
+    }
+    const auto better = [](const VectorHit& lhs, const VectorHit& rhs) {
+        if (lhs.dist != rhs.dist) {
+            return lhs.dist < rhs.dist;
+        }
+        return lhs.document_id < rhs.document_id;
+    };
+    const auto count = std::min(limit, result.size());
+    std::partial_sort(result.begin(), result.begin() + count, result.end(), better);
+    result.resize(count);
+    return result;
+}
+
+} // namespace
+
+KDtree::Coordinates VectorIndex::GetCoordinates() const {
+    return [this](std::size_t index) -> std::span<const float> {
+        return chunks_[index].embedding;
+    };
+}
+
+void VectorIndex::Build() {
+    std::vector<std::size_t> indices(chunks_.size());
+    std::iota(indices.begin(), indices.end(), std::size_t{0});
+    KDtree rebuilt(std::move(indices));
+    rebuilt.Build(GetCoordinates());
+    tree_ = std::move(rebuilt);
+}
+
+std::vector<VectorHit> VectorIndex::FindNearest(
+    const Embedding& query, std::size_t limit) const {
+    const auto total = chunks_.size();
+    limit = std::min(limit, indexed_document_ids_.size());
+    if (limit == 0) {
+        return {};
+    }
+
+    const auto coordinates = GetCoordinates();
+    auto count = limit + std::min<std::size_t>(1, total - limit);
+    for (;; count += std::min(count, total - count)) {
+        const auto neighbors = tree_.Search(query, count, coordinates);
+        DocumentHits hits;
+        for (const auto& neighbor : neighbors) {
+            CollectHit(hits, chunks_[neighbor.point_index], neighbor.distance);
+        }
+
+        if (count == total) {
+            return RankDocuments(hits, limit);
+        }
+        if (hits.size() >= limit) {
+            auto result = RankDocuments(hits, limit);
+            // Unseen chunks at the boundary can change document or snippet ties.
+            if (neighbors.back().distance > result.back().dist) {
+                return result;
             }
         }
-
-        std::vector<VectorHit> result;
-        result.reserve(closest_documents.size());
-        
-        for (auto& [id, vector_hit] : closest_documents) {
-            result.push_back(vector_hit);
-        }
-
-        std::sort(result.begin(), result.end(),
-          [](const VectorHit& a, const VectorHit& b) {
-              if (a.dist != b.dist) {
-                  return a.dist < b.dist;
-              }
-              return a.document_id < b.document_id;
-          });
-        
-        if (limit < result.size()) {
-            result.resize(limit);
-        }
-
-        return result;
     }
+}
+
+std::vector<VectorHit> VectorIndex::FindNearestLinear(
+    const Embedding& query, std::size_t limit) const {
+    if (limit == 0) {
+        return {};
+    }
+    DocumentHits hits;
+    for (const auto& chunk : chunks_) {
+        CollectHit(hits, chunk, EmbeddingDist(chunk.embedding, query));
+    }
+    return RankDocuments(hits, limit);
+}
 
 void VectorIndex::AddChunks(std::span<const IndexedChunk> chunks) {
     if (chunks.empty()) {
@@ -61,9 +113,12 @@ void VectorIndex::AddChunks(std::span<const IndexedChunk> chunks) {
         throw std::runtime_error("Document already indexed");
     }
 
+    const auto first = chunks_.size();
     try {
         chunks_.insert(chunks_.end(), chunks.begin(), chunks.end());
+        tree_.AddRange(first, chunks_.size(), GetCoordinates());
     } catch (...) {
+        chunks_.resize(first);
         indexed_document_ids_.erase(it);
         throw;
     }
@@ -72,4 +127,4 @@ void VectorIndex::AddChunks(std::span<const IndexedChunk> chunks) {
 void VectorIndex::Add(IndexedChunk chunk) {
     AddChunks(std::span<const IndexedChunk>{&chunk, 1});
 }
-} //namespace local_search  
+} // namespace local_search

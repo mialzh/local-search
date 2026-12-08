@@ -1,0 +1,3 @@
+A database transaction groups changes that need to succeed together. In a transfer, the balance change on one account and the corresponding change on another account belong to the same transaction. If a constraint fails before commit, rollback can discard the changes. Concurrent transactions require an isolation policy because reads may otherwise see inconsistent combinations of updates. A database index can reduce the cost of a lookup, but maintaining it also adds work to writes. A representative workload should include both operations.
+
+План запроса помогает понять, применяет ли сервер индекс и сколько строк ожидает прочитать. Для воспроизводимого сравнения сохраняют набор параметров запроса и прогревают хранилище одинаковым образом.

@@ -9,6 +9,7 @@ add_library(search_core STATIC
     storage/document_store.cpp
     search/lemmatizer.cpp
     vector_search/vector_index.cpp
+    vector_search/kd_tree.cpp
     vector_search/vector_search_engine.cpp
 )
 

@@ -1,0 +1,5 @@
+add_executable(bm25_benchmark EXCLUDE_FROM_ALL bm25.cpp)
+target_link_libraries(bm25_benchmark PRIVATE search_core)
+
+add_executable(vector_indexes_benchmark EXCLUDE_FROM_ALL vector_indexes.cpp)
+target_link_libraries(vector_indexes_benchmark PRIVATE search_core)

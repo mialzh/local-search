@@ -5,6 +5,7 @@ add_executable(search_tests
     search_engine_test.cpp
     snippet_test.cpp
     inverted_index_test.cpp
+    vector_index_test.cpp
 )
 target_link_libraries(search_tests PRIVATE
     search_core

@@ -98,6 +98,7 @@ void VectorSearchEngine::Restore() {
         restored.IndexDocument(document.id, document.text);
     }
 
+    restored.index_.Build();
     index_ = std::move(restored.index_);
 }
 
