@@ -1,10 +1,10 @@
-# jdanoff search
+# jdanoff search · v1
 
 Локальный поиск по собственным текстовым документам на **C++20**: собственный инвертированный индекс, ранжирование **BM25**, HTTP API на **userver** и минималистичный веб-интерфейс.
 
 Загрузи `.txt`, введи запрос и получи документы с оценкой релевантности и коротким отрывком. Документы сохраняются на диске, индекс восстанавливается при запуске.
 
-**v1 реализована.** Следующий этап — позиционный индекс и сниппеты вокруг совпадений: [задача v2](https://github.com/mialzh/local-search/issues/7).
+В этой ветке сохранена первая версия проекта с BM25. Позиции вхождений и сниппеты вокруг совпадений появились в [v2](https://github.com/mialzh/local-search/tree/search-v2). Актуальный запуск описан в [SETUP.md ветки main](https://github.com/mialzh/local-search/blob/main/SETUP.md).
 
 ## Возможности
 
@@ -58,6 +58,7 @@ CMake ожидает установленные зависимости чере�
 
 ```bash
 docker run --rm -it \
+  --user root \
   -p 127.0.0.1:8080:8080 \
   -v "${PWD}:/work" \
   -w /work \
@@ -68,6 +69,9 @@ docker run --rm -it \
 Внутри контейнера:
 
 ```bash
+apt-get update
+apt-get install -y cmake ninja-build libicu-dev nlohmann-json3-dev
+
 cmake -S . -B build-server -G Ninja \
   -DCMAKE_BUILD_TYPE=Release \
   -DBUILD_SERVER=ON \
@@ -76,8 +80,6 @@ cmake -S . -B build-server -G Ninja \
 cmake --build build-server --parallel 2
 ./build-server/local_search -c configs/static_config.yaml
 ```
-
-В окружении должны быть доступны ICU и CMake-пакет nlohmann_json. Если CMake не находит их, зависимости нужно установить или указать путь к ним.
 
 Открыть **[http://localhost:8080](http://localhost:8080)**. Сервер сам отдаёт `web/`; npm и отдельный dev-сервер не нужны.
 
@@ -239,7 +241,7 @@ node --test tests/web/api.test.mjs
 - Сниппет показывает начало документа, без многоточий.
 - Индекс должен помещаться в память; запуск требует обработки всей коллекции.
 
-## Дальше: v2
+## Переход к v2
 
 Ближайшая задача — [Occurrence и snippet вокруг совпадения](https://github.com/mialzh/local-search/issues/7):
 
