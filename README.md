@@ -53,3 +53,5 @@ node --test tests/web/*.test.mjs
 - [v2.1](https://github.com/mialzh/local-search/blob/search-v2.1/README.md) — русская и английская лемматизация.
 - [Векторный поиск](https://github.com/mialzh/local-search/blob/vector-search/README.md) — поиск по смыслу с отдельным gRPC-сервисом эмбеддингов и переключателем в интерфейсе.
 - [KD-дерево и бенчмарки](https://github.com/mialzh/local-search/blob/vector-kd-tree-search/README.md#результаты-бенчмарков) — результаты сравнения KD-дерева с линейным поиском и команды запуска стенда.
+
+Статьи и следующие задачи собраны в [TODO.md](TODO.md).
