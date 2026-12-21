@@ -7,8 +7,7 @@
 // TextProcessor and DocumentStore are used together with temporary files.
 // Every test owns a fresh directory that is removed on scope exit, including
 // when an assertion fails or an exception is thrown.
-// [contract] cases check additional requirements from TASKS.md, rather than
-// accepting every behavior of the current implementation as correct.
+// The [contract] cases specify expected behavior for SearchEngine.
 
 #include "search/errors.hpp"
 #include "search/search_engine.hpp"
@@ -461,9 +460,6 @@ TEST_CASE_METHOD(SearchEngineFixture,
 
   REQUIRE_THROWS_AS(engine.Search("alpha", 10), StorageError);
 }
-
-// The following cases intentionally enforce TASKS.md requirements that are
-// missing from the last SearchEngine implementation shown in the conversation.
 
 TEST_CASE_METHOD(SearchEngineFixture,
                  "SearchEngine duplicate query words do not increase scores",
