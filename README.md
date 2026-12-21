@@ -48,8 +48,8 @@ node --test tests/web/*.test.mjs
 
 ## Как развивался проект
 
-- [v1](https://github.com/mialzh/local-search/tree/search-v1) — BM25, хранение документов и веб-интерфейс.
-- [v2](https://github.com/mialzh/local-search/tree/search-v2) — позиции вхождений, сниппеты вокруг совпадений и просмотр документа.
-- [v2.1](https://github.com/mialzh/local-search/tree/search-v2.1) — русская и английская лемматизация.
-- [Векторный поиск](https://github.com/mialzh/local-search/tree/vector-search) — поиск по смыслу с отдельным gRPC-сервисом эмбеддингов и переключателем в интерфейсе.
-- [KD-дерево и бенчмарки](https://github.com/mialzh/local-search/tree/vector-kd-tree-search/tests/benchmark) — экспериментальная ветка со сравнением KD-дерева и линейного поиска на одних и тех же векторах.
+- [v1](https://github.com/mialzh/local-search/blob/search-v1/README.md) — BM25, хранение документов и веб-интерфейс.
+- [v2](https://github.com/mialzh/local-search/blob/search-v2/README.md) — позиции вхождений, сниппеты вокруг совпадений и просмотр документа.
+- [v2.1](https://github.com/mialzh/local-search/blob/search-v2.1/README.md) — русская и английская лемматизация.
+- [Векторный поиск](https://github.com/mialzh/local-search/blob/vector-search/README.md) — поиск по смыслу с отдельным gRPC-сервисом эмбеддингов и переключателем в интерфейсе.
+- [KD-дерево и бенчмарки](https://github.com/mialzh/local-search/blob/vector-kd-tree-search/README.md#результаты-бенчмарков) — результаты сравнения KD-дерева с линейным поиском и команды запуска стенда.
