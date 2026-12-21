@@ -1,0 +1,9 @@
+Notes on BM25 and the inverted index
+
+Our small search engine stores text documents and builds an inverted index. Each token points to a posting list containing document identifiers and term frequencies. A query visits those lists instead of reading every document from disk.
+
+BM25 combines term frequency, document length and collection statistics. A score is useful for ranking candidates for a particular query. It is not a probability, a confidence percentage or a universal measure that can be compared across unrelated queries.
+
+Uploading another document changes the collection. Average document length and document frequency may change, so existing scores can change as well. A result cache therefore needs an invalidation rule if it stores the final ranking.
+
+The first version handles exact normalized words. It does not implement stemming, spelling correction or semantic similarity. Tests should include repeated query terms, empty results, ties, UTF-8 input and restart recovery.

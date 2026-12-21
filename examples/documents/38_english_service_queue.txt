@@ -1,0 +1,9 @@
+Background jobs, queues and retry behaviour
+
+A backend service can accept a request and perform a long task in the background. The client receives a job identifier and checks a status endpoint until the job finishes. This design separates request acceptance from task completion.
+
+Retries require attention. If a response disappears after the server has already saved a document, repeating the same upload may create a duplicate. A client should not assume that a network error proves that the server did no work.
+
+A queue records pending jobs, while workers process them. The design must define what happens after a worker stops in the middle of a task. Depending on the application, the same job may be delivered again, so processing should have clear rules for repeated execution.
+
+For the local search demo, uploads are simple synchronous requests. The browser sends one file at a time and shows a success or an error for each file. A background job queue is a possible later extension, not a requirement for the initial interface.
