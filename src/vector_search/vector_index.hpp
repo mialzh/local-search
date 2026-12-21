@@ -34,4 +34,4 @@ private:
     std::unordered_set<DocumentId> indexed_document_ids_;
 };
 
-} //namespace local_search
+}  // namespace local_search

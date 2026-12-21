@@ -1,14 +1,3 @@
-// Place in tests/unit/search_engine_test.cpp and add to the search_tests target.
-// In tests/unit/CMakeLists.txt, after creating search_tests:
-// target_sources(search_tests PRIVATE search_engine_test.cpp)
-// Run the existing project command: make test.
-// Requires Catch2 3 with Catch2::Catch2WithMain. Do not define another main().
-// These are component/integration tests: real SearchEngine, index, BM25,
-// TextProcessor and DocumentStore are used together with temporary files.
-// Every test owns a fresh directory that is removed on scope exit, including
-// when an assertion fails or an exception is thrown.
-// The [contract] cases specify expected behavior for SearchEngine.
-
 #include "search/errors.hpp"
 #include "search/search_engine.hpp"
 #include "storage/document_store.hpp"
@@ -60,7 +49,7 @@ class TempDirectory {
         throw fs::filesystem_error("Cannot create test directory", candidate,
                                    error);
       }
-      // A colliding directory belongs to someone else; never remove or reuse it.
+      // Only remove directories created by this test.
     }
     throw std::runtime_error("Cannot find an unused test directory");
   }
@@ -86,7 +75,7 @@ class TempDirectory {
 };
 
 struct SearchEngineFixture {
-  // Declaration order ensures store outlives engine, and temp outlives both.
+  // Declare dependencies first so the engine is destroyed before the store.
   TempDirectory temp;
   DocumentStore store;
   SearchEngine engine;
@@ -211,8 +200,8 @@ TEST_CASE_METHOD(SearchEngineFixture,
 TEST_CASE_METHOD(SearchEngineFixture,
                  "SearchEngine uses OR semantics and sums query contributions",
                  "[search_engine][integration]") {
-  // Equal lengths and term frequencies make the two single-word matches equal.
-  // The document matching both words must receive their sum and rank first.
+  // Equal lengths and term frequencies give both terms the same score.
+  // Matching both terms should yield twice that score.
   const auto both = engine.AddDocument("both.txt", "alpha beta filler filler");
   const auto only_alpha =
       engine.AddDocument("alpha.txt", "alpha filler filler filler");
@@ -429,8 +418,7 @@ TEST_CASE_METHOD(SearchEngineFixture,
   const auto before = engine.Search("alpha", 10);
   REQUIRE(before.size() == 1);
 
-  // Make writes fail without relying on chmod (which root can bypass).
-  // Keep the original files in this test's own directory so they can be restored.
+  // A regular file blocks directory access even when tests run as root.
   const fs::path documents = temp.Path() / "documents";
   const fs::path backup = temp.Path() / "documents_backup";
   fs::rename(documents, backup);
@@ -496,8 +484,8 @@ TEST_CASE_METHOD(SearchEngineFixture,
 TEST_CASE_METHOD(SearchEngineFixture,
                  "SearchEngine snippet preserves UTF8 and marks a truncated prefix",
                  "[search_engine][integration][contract]") {
-  // The original prefix has 200 code points. The matching word is after it.
-  // The snippet retains 200 source code points and adds a leading ellipsis.
+  // The match starts just beyond the first 200 code points.
+  // The leading ellipsis does not count toward the limit.
   const std::string prefix = "alpha " + std::string(193, 'x') + "\xD1\x8F";
   const std::string text = prefix + " needle";
   engine.AddDocument("unicode.txt", text);

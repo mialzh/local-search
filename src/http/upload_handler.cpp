@@ -127,8 +127,7 @@ std::string UploadHandler::HandleRequestThrow(
     } catch (const ValidationError& error) {
         ThrowApiError(HttpStatus::kBadRequest, "InvalidText", error.what());
     }
-    // Storage errors and other unexpected exceptions are handled by userver
-    // and ApiHandlerBase as a JSON 500 InternalError.
+    // Let the API error handler report unexpected failures as HTTP 500.
 }
 
 }  // namespace local_search::http

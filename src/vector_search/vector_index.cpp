@@ -72,4 +72,4 @@ void VectorIndex::AddChunks(std::span<const IndexedChunk> chunks) {
 void VectorIndex::Add(IndexedChunk chunk) {
     AddChunks(std::span<const IndexedChunk>{&chunk, 1});
 }
-} //namespace local_search  
+}  // namespace local_search

@@ -68,7 +68,7 @@ std::optional<std::size_t> WindowLength(
   return length;
 }
 
-} // namespace
+}  // namespace
 
 std::string MakeSnippet(
     std::string_view text,
@@ -91,7 +91,7 @@ std::string MakeSnippet(
     return a.end_byte < b.end_byte;
   });
 
-  // A repeated input occurrence must not increase the match count.
+  // Count each occurrence only once when choosing the snippet window.
   matches.erase(
       std::unique(matches.begin(), matches.end(), [](const auto& a, const auto& b) {
         return a.begin_byte == b.begin_byte && a.end_byte == b.end_byte;
@@ -132,7 +132,7 @@ std::string MakeSnippet(
     }
   }
 
-  // Every matching word is longer than the limit: show the first one's start.
+  // If no match fits, show the beginning of the first match.
   if (best_count == 0) {
     const std::size_t begin = matches.front().begin_byte;
     std::size_t end = begin;
@@ -147,10 +147,10 @@ std::string MakeSnippet(
   const std::size_t added_left = MoveLeft(text, begin, spare / 2);
   const std::size_t added_right = MoveRight(text, end, spare - added_left);
 
-  // Near the document's end, move unused context to the left.
+  // Near the end of the document, use the remaining space for earlier text.
   MoveLeft(text, begin, spare - added_left - added_right);
 
   return FormatSnippet(text, begin, end);
 }
 
-} // namespace local_search
+}  // namespace local_search

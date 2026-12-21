@@ -39,4 +39,4 @@ public:
     static std::vector<Token> Process(std::string_view text) ;
 };
 
-} //local_search
+}  // namespace local_search

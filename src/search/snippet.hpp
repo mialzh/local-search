@@ -9,12 +9,12 @@
 
 namespace local_search {
 
-// text is valid UTF-8; matches refer to half-open byte ranges in this text.
-// A copy of matches is sorted internally. Pass std::move(matches) to reuse it.
-// max_code_points limits source text; truncation markers are added separately.
+// Pass valid UTF-8 text and half-open byte ranges into that text.
+// Matches are sorted internally. Move the vector to avoid a copy.
+// The code point limit excludes truncation markers.
 std::string MakeSnippet(
     std::string_view text,
     std::vector<Occurrence> matches,
     std::size_t max_code_points = 200);
 
-} // namespace local_search
+}  // namespace local_search

@@ -21,8 +21,7 @@ namespace {
 
 using ExpectedPostings = std::map<DocumentId, std::vector<Occurrence>>;
 
-// Токены для текста, в котором слова разделены одним пробелом.
-// Слова здесь уже считаются нормализованными.
+// Assume normalized words separated by single spaces when computing offsets.
 std::vector<Token> Tokens(
     std::initializer_list<std::string_view> words) {
   std::vector<Token> tokens;
@@ -70,11 +69,11 @@ void RequirePostings(
   REQUIRE(postings != nullptr);
   REQUIRE(postings->size() == expected.size());
 
-  // Порядок документов в postings не фиксируем.
+  // Posting order is unspecified.
   std::map<DocumentId, const std::vector<Occurrence>*> actual;
 
   for (const auto& posting : *postings) {
-    // Один документ должен встречаться ровно в одном Posting слова.
+    // Each document must have exactly one posting per word.
     REQUIRE(actual.emplace(
         posting.document_id, &posting.occurrences).second);
   }
@@ -89,7 +88,7 @@ void RequirePostings(
   }
 }
 
-} // namespace
+}  // namespace
 
 TEST_CASE("InvertedIndex starts empty", "[inverted_index]") {
   const InvertedIndex index;
@@ -143,8 +142,7 @@ TEST_CASE("InvertedIndex preserves original UTF8 byte offsets",
           "[inverted_index]") {
   InvertedIndex index;
 
-  // Исходный текст: "  e\u0301!É".
-  // Оба слова нормализованы в "é", но занимали разное число байтов.
+  // Both spellings normalize to the same word but have different byte lengths.
   const std::vector<Token> tokens{
       {"é", {0, 2, 5}},
       {"é", {1, 6, 8}},
@@ -179,7 +177,7 @@ TEST_CASE("InvertedIndex separates document and term frequency",
           "[inverted_index]") {
   InvertedIndex index;
 
-  // Добавляем ID не по возрастанию.
+  // Use unsorted IDs to catch assumptions about insertion order.
   index.AddDocument(100, Tokens({"cat", "cat", "cat", "bird"}));
   index.AddDocument(7, Tokens({"cat", "cat", "house"}));
 
@@ -337,7 +335,7 @@ TEST_CASE("InvertedIndex owns words and occurrences after input destruction",
     auto tokens = Tokens({word, word});
     index.AddDocument(1, tokens);
 
-    // Добавление не должно забирать данные из входного вектора.
+    // Adding a document must preserve the input tokens.
     REQUIRE(tokens.size() == 2);
     REQUIRE(tokens[0].word == word);
     REQUIRE(tokens[1].word == word);
@@ -459,7 +457,7 @@ TEST_CASE("InvertedIndex Swap exchanges all contents",
       {1, {{2, 8, 11}}},
   });
 
-  // После Swap оба индекса должны поддерживать новые добавления.
+  // Both indexes must still accept documents after the swap.
   left.AddDocument(4, Tokens({"fish"}));
   right.AddDocument(5, Tokens({"dog", "dog"}));
 

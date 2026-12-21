@@ -21,4 +21,4 @@ private:
     SearchComponent& search_;
 };  
 
-} //namespace local_search::http
+}  // namespace local_search::http

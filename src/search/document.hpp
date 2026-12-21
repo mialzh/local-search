@@ -10,4 +10,4 @@ struct Document {
   std::string title;
   std::string text;
 };
-} // namespace local_search
+}  // namespace local_search

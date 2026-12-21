@@ -13,4 +13,4 @@ struct VectorSearchResult {
     std::string snippet;
 };
 
-} // namespace local_search
+}  // namespace local_search

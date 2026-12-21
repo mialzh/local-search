@@ -17,4 +17,4 @@ inline float EmbeddingDist(const Embedding& first, const Embedding& second)  {
     return result;
 }
 
-} //namespace local_search
+}  // namespace local_search

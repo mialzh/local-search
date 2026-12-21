@@ -1,9 +1,9 @@
 #include "lemmatizer.hpp"
 
-#include <api.h>              // интерфейс и общие константы
-#include <rus.h>              // создание русского анализатора
-#include <eng.h>              // создание английского анализатора
-#include <moonycode/codes.h>   // преобразование кодировок
+#include <api.h>
+#include <rus.h>
+#include <eng.h>
+#include <moonycode/codes.h>
 
 #include <algorithm>    
 #include <stdexcept>  
@@ -53,7 +53,7 @@ std::vector<std::string> Lemmatizer::Lemmatize(
         return {std::string(word)};
     }
 
-    // Переводим UTF-8 в кодировку анализаторов.
+    // Both analyzers expect Windows-1251 input.
     std::vector<char> encoded(word.size() + 1);
 
     const auto encoded_size = codepages::mbcstombcs(
@@ -65,7 +65,7 @@ std::vector<std::string> Lemmatizer::Lemmatize(
         word.size()
     );
 
-    // Например, китайское слово нельзя представить в Windows-1251.
+    // Keep the original word if Windows-1251 cannot represent it.
     if (encoded_size == static_cast<std::size_t>(-1)) {
         return {std::string(word)};
     }
@@ -84,12 +84,11 @@ std::vector<std::string> Lemmatizer::Lemmatize(
                 sfIgnoreCapitals
             );
 
-            // Анализатор не может обработать слово, например слишком длинное.
+            // An oversized word can fail even with sufficient output space.
             if (count == WORDBUFF_FAILED) {
                 break;
             }
 
-            // При нехватке места увеличиваем буфер и повторяем вызов.
             if (count == LIDSBUFF_FAILED) {
                 analyses.resize(analyses.size() * 2);
                 continue;
@@ -114,7 +113,7 @@ std::vector<std::string> Lemmatizer::Lemmatize(
                     continue;
                 }
 
-                // Словарь может вернуть имя собственное с большой буквы.
+                // The dictionary may capitalize proper names.
                 auto lowercase = codepages::strtolower(
                     codepages::codepage_1251, lemma
                 );

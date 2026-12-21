@@ -22,7 +22,7 @@ void InvertedIndex::AddDocument(DocumentId id,
   std::unordered_map<std::string, std::vector<Occurrence>> occurrences_by_word;
 
   for (const auto& token : words) {
-      // Поддержка токенов, созданных напрямую без лемматизации.
+      // Tokens without lemmas use the word itself as the index key.
       if (token.lemmas.empty()) {
           occurrences_by_word[token.word].push_back(token.occurrence);
           continue;
@@ -105,4 +105,4 @@ void InvertedIndex::Swap(InvertedIndex &other) noexcept {
   document_lengths_.swap(other.document_lengths_);
 }
 
-} // namespace local_search
+}  // namespace local_search

@@ -13,4 +13,4 @@ struct SearchResult {
   std::vector<std::string> matched_words{};
 };
 
-} // namespace local_search
+}  // namespace local_search

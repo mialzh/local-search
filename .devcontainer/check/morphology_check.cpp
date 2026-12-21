@@ -18,8 +18,7 @@ void Check(libmorphGetAPI load, std::string_view word, std::string_view expected
     const auto release = [](IMlmaMb* p) { p->Detach(); };
     std::unique_ptr<IMlmaMb, decltype(release)> api(static_cast<IMlmaMb*>(raw), release);
 
-    // Dependency check only: both dictionaries use their native single-byte
-    // encoding here. The application's Lemmatizer will expose a UTF-8 interface.
+    // This check calls the dictionaries directly in their native encoding.
     const auto input = codepages::mbcstombcs(codepages::codepage_1251,
         codepages::codepage_utf8, word.data(), word.size());
     std::array<SLemmInfoA, 64> analyses{};

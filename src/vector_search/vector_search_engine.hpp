@@ -35,4 +35,4 @@ private:
         std::string_view text, std::vector<ChunkRange>& ranges);
 };
 
-} //namespace local_search
+}  // namespace local_search

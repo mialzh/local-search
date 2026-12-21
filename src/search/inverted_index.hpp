@@ -35,4 +35,4 @@ public:
 
   void Swap(InvertedIndex &other) noexcept;
 };
-} // namespace local_search
+}  // namespace local_search

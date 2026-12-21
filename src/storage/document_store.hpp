@@ -19,4 +19,4 @@ private:
   std::filesystem::path documents_dir_;
 };
 
-} // namespace local_search
+}  // namespace local_search

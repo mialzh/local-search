@@ -146,7 +146,7 @@ std::vector<Token> TextProcessor::SplitToTokens(std::string_view text) {
     }
   }
 
-  // Последнее слово может заканчиваться вместе со строкой.
+  // The last word may have no trailing delimiter.
   if (inside_word) {
     add_token(length);
   }
@@ -165,4 +165,4 @@ std::vector<Token> TextProcessor::Process(std::string_view text) {
 
     return tokens;
 }
-} // namespace local_search
+}  // namespace local_search

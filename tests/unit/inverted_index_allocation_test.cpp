@@ -8,9 +8,8 @@
 #include <string>
 #include <vector>
 
-// Keep the replacement allocation functions in a separate test executable.
-// Failure injection is enabled only around the index operation, never around
-// Catch2 assertions, registration, or reporting.
+// Global allocation overrides require a separate test executable.
+// Limit failure injection to index operations so Catch2 can report failures.
 namespace allocation_failure {
 struct State {
     bool enabled = false;
@@ -34,7 +33,7 @@ public:
     Scope(const Scope&) = delete;
     Scope& operator=(const Scope&) = delete;
 };
-} // namespace allocation_failure
+}  // namespace allocation_failure
 
 void* operator new(std::size_t size) {
     auto& state = allocation_failure::state;
@@ -108,7 +107,7 @@ void RequireSameContents(
         }
     }
 }
-} // namespace
+}  // namespace
 
 TEST_CASE("InvertedIndex rolls back every allocation failure during AddDocument", "[inverted_index][allocation]") {
     const std::string first(60, 'a');
@@ -117,8 +116,8 @@ TEST_CASE("InvertedIndex rolls back every allocation failure during AddDocument"
     baseline.AddDocument(1, {first, first, second});
     baseline.AddDocument(2, {first, "existing"});
 
-    // Mix existing words with many new long words to exercise vector growth,
-    // new map nodes, string allocation, and unordered_map rehashing.
+    // Long new words exercise string allocation and rehashing.
+    // Existing words exercise posting list growth.
     std::vector<std::string> words{first, first, second, "existing"};
     for (std::size_t i = 0; i < 64; ++i) {
         words.push_back("new_" + std::to_string(i) + std::string(40, 'x'));
@@ -149,8 +148,7 @@ TEST_CASE("InvertedIndex rolls back every allocation failure during AddDocument"
             RequireSameContents(index, baseline, {1, 2}, words);
             REQUIRE_THROWS(index.GetDocumentLength(3));
 
-            // The failed ID must be reusable; rollback must leave the index
-            // capable of completing the same addition on a later attempt.
+            // Rollback must leave the document ID available for a retry.
             index.AddDocument(3, words);
             RequireSameContents(index, expected, {1, 2, 3}, words);
         } else {

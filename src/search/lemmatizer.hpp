@@ -22,4 +22,4 @@ private:
     std::shared_ptr<IMlmaMb> english_;
 };
 
-} // namespace local_search
+}  // namespace local_search

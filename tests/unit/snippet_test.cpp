@@ -31,8 +31,7 @@ Occurrence At(std::string_view text, std::string_view word,
   return {token_position, begin, begin + word.size()};
 }
 
-// Fixture helper: these texts have words separated by whitespace.
-// It does not normalize words or choose snippet windows.
+// Fixture words are separated by whitespace and compared without normalization.
 std::vector<Occurrence> WordMatches(
     std::string_view text,
     std::initializer_list<std::string_view> query_words) {
@@ -59,7 +58,7 @@ std::vector<Occurrence> WordMatches(
   return result;
 }
 
-} // namespace
+}  // namespace
 
 TEST_CASE("Snippet returns empty text unchanged", "[snippet]") {
   CHECK(MakeSnippet("", {}).empty());
@@ -225,14 +224,14 @@ TEST_CASE("Snippet counts a four byte separator as one code point", "[snippet]")
 TEST_CASE("Snippet preserves decomposed original text when NFC changed token size",
           "[snippet]") {
   const std::string text = "aaa Е\u0308ж zzz";
-  // The index word is "ёж"; its original range contains Е + combining mark + ж.
+  // The original spelling uses three code points for two normalized letters.
   CHECK(MakeSnippet(text, {At(text, "Е\u0308ж", 1)}, 3) == "…Е\u0308ж…");
 }
 
 TEST_CASE("Snippet preserves original text when lowercasing changed byte length",
           "[snippet]") {
   const std::string text = "aaa \u0130 zzz";
-  // Original U+0130 occupies two UTF-8 bytes; normalized i + dot occupies three.
+  // Lowercasing U+0130 expands it from two UTF-8 bytes to three.
   CHECK(MakeSnippet(text, {At(text, "\u0130", 1)}, 1) == "…\u0130…");
 }
 

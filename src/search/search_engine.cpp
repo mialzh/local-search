@@ -12,8 +12,8 @@
 namespace local_search {
 namespace {
 
-// Occurrences refer to the original UTF-8 document. Return only the actual
-// matched surface forms, normalized in the same way as indexed tokens.
+// Recover matched words from the original UTF-8 byte ranges and normalize
+// them the same way as indexed tokens.
 std::vector<std::string> CollectMatchedWords(
     std::string_view text, const std::vector<Occurrence>& matches) {
   std::unordered_set<std::string_view> seen;
@@ -151,7 +151,7 @@ std::vector<SearchResult> SearchEngine::Search(std::string query,
           lemmas.push_back(token.word);
       }
 
-      // Одинаковые группы должны совпадать независимо от порядка лемм.
+      // Treat identical lemma sets as one group regardless of order.
       std::sort(lemmas.begin(), lemmas.end());
       lemmas.erase(
           std::unique(lemmas.begin(), lemmas.end()),
@@ -161,7 +161,7 @@ std::vector<SearchResult> SearchEngine::Search(std::string query,
   }
 
   for (const auto& group : query_groups) {
-      // Лучший вклад этой группы для каждого документа.
+      // Only the best matching lemma per group contributes to each document's score.
       std::unordered_map<DocumentId, double> best_scores;
 
       for (const auto& lemma : group) {
@@ -183,7 +183,7 @@ std::vector<SearchResult> SearchEngine::Search(std::string query,
               auto& best = best_scores[posting.document_id];
               best = std::max(best, score);
 
-              // Собираем совпадения всех подходящих лемм.
+              // Keep spans from all matching lemmas for snippets.
               auto& matches = candidates[posting.document_id].matches;
               matches.insert(
                   matches.end(),
@@ -192,12 +192,10 @@ std::vector<SearchResult> SearchEngine::Search(std::string query,
           }
       }
 
-      // Между разными группами вклады складываются.
       for (const auto& [document_id, score] : best_scores) {
           candidates[document_id].score += score;
       }
   }
-  // Пока сохраняем только ID и рейтинг.
   std::vector<SearchResult> result;
   result.reserve(candidates.size());
 
@@ -219,7 +217,7 @@ std::vector<SearchResult> SearchEngine::Search(std::string query,
     result.resize(limit);
   }
 
-  // Загружаем документы только для итоговой выдачи.
+  // Defer storage reads until the result limit has been applied.
   for (auto& item : result) {
     Document document = store_.Get(item.document_id);
     item.title = std::move(document.title);
@@ -231,4 +229,4 @@ std::vector<SearchResult> SearchEngine::Search(std::string query,
 
   return result;
 }
-} // namespace local_search
+}  // namespace local_search

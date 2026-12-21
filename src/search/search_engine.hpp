@@ -43,4 +43,4 @@ private:
   InvertedIndex index_;
   DocumentId next_document_id_ = 1;
 };
-} // namespace local_search
+}  // namespace local_search

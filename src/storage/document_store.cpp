@@ -109,7 +109,7 @@ std::vector<Document> DocumentStore::LoadAll() const {
         continue;
       }
 
-      const std::string name = entry.path().stem().string(); // "42"
+      const std::string name = entry.path().stem().string();
       DocumentId id = 0;
 
       const char *begin = name.data();
@@ -143,4 +143,4 @@ void DocumentStore::Remove(DocumentId document_id) {
     throw std::runtime_error("Couldn't remove file");
   }
 }
-} // namespace local_search
+}  // namespace local_search

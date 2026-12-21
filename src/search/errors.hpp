@@ -21,4 +21,4 @@ public:
   using std::runtime_error::runtime_error;
 };
 
-} // namespace local_search
+}  // namespace local_search

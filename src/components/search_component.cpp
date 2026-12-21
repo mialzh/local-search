@@ -53,7 +53,6 @@ AddedDocument SearchComponent::AddDocument(
         fs_task_processor_,
         "add-document",
         [this, title = std::move(title), text = std::move(text)]() mutable {
-            // Validate before writing anything to storage.
             if (TextProcessor::Process(text).empty()) {
                 throw ValidationError(
                     "InvalidText", "Document must contain at least one word"
@@ -62,13 +61,13 @@ AddedDocument SearchComponent::AddDocument(
 
             std::lock_guard lock(mutex_);
 
-            // Keep text available for vector indexing.
+            // Vector indexing still needs the original text after AddDocument returns.
             auto added = engine_.AddDocument(std::move(title), text);
 
             try {
                 vector_engine_.IndexDocument(added.document_id, text);
             } catch (...) {
-                // Roll back the document and rebuild the BM25 index.
+                // Undo the stored document and its BM25 entries if vector indexing fails.
                 store_.Remove(added.document_id);
                 engine_.Restore();
                 throw;

@@ -18,4 +18,4 @@ public:
         std::span<const std::string_view> passages) = 0;
 };
 
-} // namespace local_search
+}  // namespace local_search

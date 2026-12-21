@@ -30,7 +30,7 @@ std::vector<std::string_view> VectorSearchEngine::SplitIntoChunks(
             const std::size_t char_begin = end;
             const char ch = text[end++];
 
-            // Пропускаем байты-продолжения текущего символа UTF-8.
+            // Keep chunk boundaries between UTF-8 code points.
             while (end < text.size() &&
                    (static_cast<unsigned char>(text[end]) & 0xC0) == 0x80) {
                 ++end;
@@ -135,4 +135,4 @@ std::vector<VectorSearchResult> VectorSearchEngine::Search(
     return results;
 }
 
-} //namespace local_search
+}  // namespace local_search

@@ -34,7 +34,7 @@ Embedding ConvertEmbedding(const embedding::v1::Embedding& response) {
     return result;
 }
 
-} // namespace
+}  // namespace
 
 Embedding GrpcEmbedder::EmbedQuery(std::string_view query) {
     embedding::v1::EmbedQueryRequest request;
@@ -67,4 +67,4 @@ std::vector<Embedding> GrpcEmbedder::EmbedPassages(
     return result;
 }
 
-} // namespace local_search
+}  // namespace local_search

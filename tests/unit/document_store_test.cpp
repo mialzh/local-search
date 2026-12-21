@@ -1,7 +1,3 @@
-// Place this file in tests/unit/ and add it to the Catch2 test target.
-// Every test uses its own system temporary directory.
-// TempDirectory removes that directory (including all documents) on scope exit.
-
 #include "search/errors.hpp"
 #include "storage/document_store.hpp"
 
@@ -45,7 +41,7 @@ class TempDirectory {
         throw fs::filesystem_error("Cannot create test directory", candidate,
                                    error);
       }
-      // An existing directory belongs to someone else; never reuse or remove it.
+      // Only remove directories created by this test.
     }
     throw std::runtime_error("Cannot find an unused test directory");
   }
@@ -54,7 +50,7 @@ class TempDirectory {
     std::error_code error;
     fs::remove_all(path_, error);
     if (error) {
-      // Destructors must not throw while a failed assertion is unwinding.
+      // Cleanup must not throw during stack unwinding.
       std::fprintf(stderr, "Test directory cleanup failed (error %d)\n",
                    error.value());
     }
@@ -85,8 +81,7 @@ void WriteFile(const fs::path& path, std::string_view contents) {
   }
 }
 
-// Arguments are raw JSON fragments, so tests can supply invalid field types.
-// The test target does not need to include or link a JSON library itself.
+// Raw JSON fragments let tests supply invalid field types.
 std::string StoredJson(std::string_view id = "1",
                        std::string_view version = "1",
                        std::string_view title = R"("example.txt")",

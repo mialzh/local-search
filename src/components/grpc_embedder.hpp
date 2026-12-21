@@ -21,4 +21,4 @@ private:
     embedding::v1::EmbeddingServiceClient& client_;
 };
 
-} // namespace local_search
+}  // namespace local_search

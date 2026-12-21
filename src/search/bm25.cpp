@@ -37,4 +37,4 @@ double Bm25Contribution(std::size_t tf, std::size_t df,
       word_imprtance_numenator / word_importance_denumenator;
   return word_importance * document_importance;
 }
-} // namespace local_search
+}  // namespace local_search
