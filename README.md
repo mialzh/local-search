@@ -181,3 +181,13 @@ node --test tests/web/*.test.mjs
 - **Масштабирование.** Сейчас векторный поиск просматривает все фрагменты, а при старте модель повторно кодирует коллекцию. Стоит измерить время запуска и расход памяти на больших коллекциях и оценить сохранение эмбеддингов на диске.
 
 [План работ и статьи об алгоритмах](TODO.md)
+
+## 11. Как развивался проект
+
+| Ветка | Что появилось на этом этапе |
+| --- | --- |
+| [`search-v1`](https://github.com/mialzh/local-search/tree/search-v1) | Полнотекстовый поиск с ранжированием BM25, хранение документов и веб-интерфейс |
+| [`search-v2`](https://github.com/mialzh/local-search/tree/search-v2) | Позиции вхождений в индексе, сниппеты вокруг совпадений и просмотр полного текста документа |
+| [`search-v2.1`](https://github.com/mialzh/local-search/tree/search-v2.1) | Лемматизация для поиска по русским и английским словоформам |
+| [`vector-search`](https://github.com/mialzh/local-search/tree/vector-search) | Поиск по смыслу, отдельный gRPC-сервис эмбеддингов и переключатель режимов в интерфейсе |
+| [`vector-kd-tree-search`](https://github.com/mialzh/local-search/tree/vector-kd-tree-search) | Эксперимент с KD-деревом и [сравнение с линейным поиском](https://github.com/mialzh/local-search/blob/vector-kd-tree-search/README.md#результаты-бенчмарков) |
